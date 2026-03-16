@@ -1,0 +1,14 @@
+IMPORTANT: RAG Chatbot Setup
+
+1. The Chatbot has been upgraded to use Google Gemini RAG.
+2. You MUST set your Google Gemini API Key in `app.py`.
+   Open `app.py` and find:
+   `GEMINI_API_KEY = "POST_YOUR_API_KEY_HERE"`
+   Replace it with your actual key.
+
+3. The application needs to be RESTARTED for changes to take effect.
+   I have attempted to restart it for you.
+   If it doesn't run, please manually run:
+   > python app.py
+
+4. Visit http://127.0.0.1:5000/ai_guide to test the new chatbot.

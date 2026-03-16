@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Tourist Safety System</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    overflow: hidden;
+  }
+
+  /* floating background circles */
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    animation: float 6s ease-in-out infinite alternate;
+  }
+  .bubble:nth-child(1) {
+    width: 220px;
+    height: 220px;
+    left: 10%;
+    top: 15%;
+    background: #00ffff;
+  }
+  .bubble:nth-child(2) {
+    width: 300px;
+    height: 300px;
+    right: 10%;
+    bottom: 10%;
+    background: #ffcc00;
+    animation-delay: 2s;
+  }
+
+  @keyframes float {
+    from { transform: translateY(0); }
+    to { transform: translateY(20px); }
+  }
+
+  h1 {
+    color: #ffcc00;
+    font-size: 2.6rem;
+    text-shadow: 0 0 15px #ffcc00;
+    animation: fadeIn 2s ease forwards;
+  }
+
+  p {
+    color: #f1f1f1;
+    margin-top: 10px;
+    font-size: 1.1rem;
+    font-style: italic;
+    animation: fadeIn 3s ease forwards;
+  }
+
+  button {
+    margin-top: 35px;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 10px;
+    background: #ffcc00;
+    color: #000;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.3s;
+    animation: fadeIn 4s ease forwards;
+  }
+
+  button:hover {
+    background: #ffaa00;
+    transform: scale(1.07);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* footer / navigation links */
+  .footer-links {
+    margin-top: 30px;
+    text-align: center;
+  }
+  .footer-links a {
+    margin: 0 15px;
+    color: #ffcc00;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+  .footer-links a:hover {
+    color: #ffaa00;
+  }
+</style>
+</head>
+<body>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <h1>AI Tourist Safety System</h1>
+  <p>"Every journey deserves protection — travel safely, even offline."</p>
+
+  <button onclick="window.location.href='/login'">Begin Your Journey</button>
+
+  
+</body>
+</html>

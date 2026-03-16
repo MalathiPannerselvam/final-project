@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - AI Tourist Safety System</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+      position: relative;
+      flex-direction: column;
+    }
+
+    /* Floating bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: float 6s ease-in-out infinite alternate;
+    }
+
+    .bubble:nth-child(1) {
+      width: 220px;
+      height: 220px;
+      left: 10%;
+      top: 15%;
+      background: #00ffff;
+    }
+
+    .bubble:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      right: 10%;
+      bottom: 10%;
+      background: #ffcc00;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(20px);
+      }
+    }
+
+    .signup-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      width: 340px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+      animation: fadeIn 1s ease forwards;
+    }
+
+    h2 {
+      color: #ffcc00;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      font-size: 1rem;
+    }
+
+    button {
+      background: #ffcc00;
+      color: black;
+      padding: 10px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #ffaa00;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .footer-links a {
+      margin: 0 15px;
+      color: #ffcc00;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #ffaa00;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <div class="signup-box">
+    <h2>Create Account</h2>
+    <input type="text" id="newUser" placeholder="Enter Username" required><br>
+    <input type="email" id="newEmail" placeholder="Enter Email" required><br>
+    <input type="password" id="newPass" placeholder="Enter Password" required><br>
+    <input type="tel" id="emergencyPhone" placeholder="Emergency Helpline Number" required><br>
+    <button onclick="register()">Sign Up</button>
+    <p style="margin-top:10px;">Already have an account? <a href="/login">Login here</a></p>
+  </div>
+
+  <!-- Footer / Navigation links -->
+  <div class="footer-links">
+    <a href="/login">Login</a>
+    <a href="/terms">Terms & Conditions</a>
+    <a href="/">Home</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiBPG7b55BMcpbBeK3jSfqbhNdRjSO-rE",
+      authDomain: "ai-tourist-safety.firebaseapp.com",
+      projectId: "ai-tourist-safety",
+      storageBucket: "ai-tourist-safety.firebasestorage.app",
+      messagingSenderId: "658234715943",
+      appId: "1:658234715943:web:4f86b2851216ae69444302",
+      measurementId: "G-7L6J1T80HY"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.register = function () {
+      const userDisplay = document.getElementById("newUser").value.trim();
+      const email = document.getElementById("newEmail").value.trim();
+      const pass = document.getElementById("newPass").value.trim();
+      const emergencyPhone = document.getElementById("emergencyPhone").value.trim();
+
+      if (!userDisplay || !email || !pass || !emergencyPhone) {
+        alert("⚠️ Please fill all fields before signing up.");
+        return;
+      }
+
+      createUserWithEmailAndPassword(auth, email, pass)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          // Save emergency number to localStorage for sync
+          localStorage.setItem('emergency_number', emergencyPhone);
+
+          // Proactively sync with Android app
+          if (window.Android) {
+            window.Android.setEmergencyNumber(emergencyPhone);
+          }
+
+          // Heartbeat sync to ensure bridge is caught
+          let syncCount = 0;
+          const syncInterval = setInterval(() => {
+            if (window.Android) {
+              window.Android.setEmergencyNumber(emergencyPhone);
+            }
+            syncCount++;
+            if (syncCount > 5) clearInterval(syncInterval);
+          }, 2000);
+
+          updateProfile(user, { displayName: userDisplay })
+            .then(() => {
+              alert("✅ Account created successfully! Please login now.");
+              window.location.href = "/login";
+            }).catch(() => {
+              alert("✅ Account created! Please login.");
+              window.location.href = "/login";
+            });
+        })
+        .catch((error) => {
+          alert("Signup failed: " + error.message);
+          console.error("Signup error:", error.code, error.message);
+        });
+    }
+  </script>
+</body>
+
+</html>

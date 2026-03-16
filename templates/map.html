@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tourist Safety Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; }
+    #map { height: 80vh; width: 100%; }
+    #info { padding: 10px; text-align: center; font-size: 18px; }
+    .safe { color: green; font-weight: bold; }
+    .unsafe { color: red; font-weight: bold; }
+    form { text-align:center; margin-top:20px; }
+    input { padding:8px; margin:5px; border-radius:5px; border:1px solid #ccc; }
+    button { padding:8px 15px; border:none; border-radius:5px; background:#ffcc00; cursor:pointer; font-weight:bold; }
+    button:hover { background:#ffaa00; }
+    a { display:inline-block; margin:15px; color:#ffcc00; font-weight:bold; text-decoration:none; }
+  </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Tourist Safety Prediction</h2>
+<div id="info">Finding your location...</div>
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+let map, userMarker;
+
+// Initialize map at a default location
+map = L.map('map').setView([11.13555, 77.01211], 13);
+
+// Add OpenStreetMap tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+// Function to update safety prediction
+async function updatePrediction(lat, lon) {
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ latitude: lat, longitude: lon })
+        });
+        const data = await response.json();
+
+        const infoDiv = document.getElementById("info");
+        if (data.result === "SAFE") {
+            infoDiv.innerHTML = `Your Location: ${lat.toFixed(5)}, ${lon.toFixed(5)} <br> Prediction: <span class="safe">SAFE ✅</span>`;
+        } else if (data.result === "UNSAFE") {
+            infoDiv.innerHTML = `Your Location: ${lat.toFixed(5)}, ${lon.toFixed(5)} <br> Prediction: <span class="unsafe">UNSAFE ⚠️</span>`;
+        } else {
+            infoDiv.innerHTML = "Error in prediction";
+        }
+
+    } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("info").innerHTML = "Error in prediction";
+    }
+}
+
+// Watch user location
+if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        // Center map on user
+        map.setView([lat, lon], 16);
+
+        // Add/update user marker
+        if (!userMarker) {
+            userMarker = L.marker([lat, lon]).addTo(map);
+        } else {
+            userMarker.setLatLng([lat, lon]);
+        }
+
+        updatePrediction(lat, lon);
+
+    }, error => {
+        document.getElementById("info").innerHTML = "Geolocation not available or permission denied.";
+    }, { enableHighAccuracy: true, maximumAge: 0 });
+} else {
+    document.getElementById("info").innerHTML = "Geolocation is not supported by your browser.";
+}
+</script>
+
+<!-- Simple login form (optional) -->
+<form action="/login" method="post">
+  <input type="text" name="username" placeholder="Username" required>
+  <input type="password" name="password" placeholder="Password" required>
+  <button type="submit">Login</button>
+</form>
+
+<!-- Navigation Links -->
+<div style="text-align:center;">
+  <a href="/">Home</a>
+  <a href="/benefits">Benefits</a>
+  <a href="/terms">Terms & Conditions</a>
+  <a href="/user">User Page</a>
+</div>
+<form action="/predict" method="POST">
+  <input type="hidden" name="latitude" value="10.765">
+  <input type="hidden" name="longitude" value="78.821">
+  <button type="submit">Predict</button>
+</form>
+
+</body>
+</html>

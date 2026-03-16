@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tamil Nadu District Guide Chatbot</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating background circles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite alternate;
+        }
+
+        .bubble:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            left: 5%;
+            top: 10%;
+            background: #00ffff;
+        }
+
+        .bubble:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            right: 5%;
+            bottom: 10%;
+            background: #ffcc00;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(20px);
+            }
+        }
+
+        .chatbox {
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.15);
+            /* Glassmorphism */
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            color: #ffcc00;
+            /* Gold text */
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .messages {
+            height: 400px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .user,
+        .bot {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #ffcc00;
+            color: black;
+            border-bottom-right-radius: 2px;
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: white;
+            color: #1e3c72;
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            outline: none;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background: #ffcc00;
+            color: black;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ffaa00;
+            transform: scale(1.05);
+        }
+
+        /* Scrollbar styles */
+        .messages::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+
+    <div class="chatbox">
+        <div class="header" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>🧠 Tamil Nadu AI Guide</span>
+            <button onclick="clearChat()" style="background:transparent; padding:5px; font-size:0.8em;">🗑️</button>
+        </div>
+        <div class="messages" id="chat">
+            <div class="bot">👋 Hello! I am your AI Tour Guide for Tamil Nadu. I can help you with food, hotels, or
+                hidden gems. Try asking: "What is special in Madurai?"</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ask anything about Tamil Nadu tourism..."
+                onkeypress="handleKeyPress(event)" />
+            <button onclick="sendMessage()" id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chat = document.getElementById("chat");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+
+        // Auto-focus input
+        setTimeout(() => userInput.focus(), 500);
+
+        function handleKeyPress(e) {
+            if (e.key === "Enter") sendMessage();
+        }
+
+        async function sendMessage() {
+            const msg = userInput.value.trim();
+            if (!msg) return;
+
+            // UI Updates
+            addMessage("user", msg);
+            userInput.value = "";
+            userInput.disabled = true;
+            sendBtn.textContent = "Thinking...";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await response.json();
+                addMessage("bot", data.response);
+            } catch (error) {
+                console.error(error);
+                addMessage("bot", "⚠️ Error connecting to server.");
+            } finally {
+                userInput.disabled = false;
+                sendBtn.textContent = "Send";
+                userInput.focus();
+            }
+        }
+
+        function addMessage(sender, text) {
+            const div = document.createElement("div");
+            div.className = sender;
+            // Simple Markdown bold support
+            const formatted = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            div.innerHTML = formatted;
+            chat.appendChild(div);
+            // Smooth scroll
+            chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+        }
+
+        function clearChat() {
+            chat.innerHTML = '<div class="bot">Chat cleared. Start a new topic!</div>';
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+[UPDATE] Hybrid RAG Chatbot
+- Embeddings are now LOCAL (sentence-transformers).
+- Generation is GEMINI (gemini-1.5-flash).
+
+This fixes the "Model Not Found" issues.
+
+If you see an error about `sentence-transformers` not being found:
+1. Stop the app (Ctrl+C).
+2. Run: `pip install sentence-transformers`
+3. Restart: `python app.py`

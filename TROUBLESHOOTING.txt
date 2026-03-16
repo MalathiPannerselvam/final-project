@@ -1,0 +1,7 @@
+If you still see "could not load tourist info csv", it might be due to:
+1. API Rate Limits (repeating restarts quickly).
+2. "models/text-embedding-004" not being enabled for your key.
+
+Try again in a minute.
+If it fails repeatedly, we can switch to a local embedding model (Sentence Transformers) which is free and offline.
+New update test

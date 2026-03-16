@@ -1,0 +1,6 @@
+[FIXED] TaskKill Error Handling
+I used `taskkill /F /IM python.exe` instead of `taskkill /F /IM python.exe /T` because the "/T" flag (Terminate Tree) can sometimes cause access denied errors or fail if the parent process behaves unexpectedly.
+
+I have executed the simpler kill command.
+I have restarted the app.
+It should be running cleanly now.

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Details - AI Tourist Safety System</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      flex-direction: column;
+    }
+
+    /* Floating bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: float 6s ease-in-out infinite alternate;
+    }
+
+    .bubble:nth-child(1) {
+      width: 220px;
+      height: 220px;
+      left: 10%;
+      top: 15%;
+      background: #00ffff;
+    }
+
+    .bubble:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      right: 10%;
+      bottom: 10%;
+      background: #ffcc00;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(20px);
+      }
+    }
+
+    .user-container {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 40px;
+      width: 350px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      color: white;
+      animation: fadeIn 1s ease forwards;
+      position: relative;
+      z-index: 1;
+    }
+
+    h2 {
+      color: #ffcc00;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      text-shadow: 0 0 10px #ffcc00;
+    }
+
+    .input-box {
+      position: relative;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      outline: none;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    label {
+      position: absolute;
+      left: 15px;
+      top: 13px;
+      color: #eee;
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: 0.3s ease;
+    }
+
+    input:focus+label,
+    input:valid+label {
+      top: -10px;
+      left: 10px;
+      color: #ffcc00;
+      font-size: 0.8rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    button {
+      background: #ffcc00;
+      color: black;
+      padding: 12px 35px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s ease;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #ffaa00;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ffcc00;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .footer-links {
+      text-align: center;
+      margin-top: 20px;
+      z-index: 2;
+      position: relative;
+    }
+
+    .footer-links a {
+      margin: 0 15px;
+      color: #ffcc00;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #ffaa00;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <div class="user-container">
+    <h2>Enter Your Details</h2>
+    <form>
+      <div class="input-box">
+        <input type="text" id="fullname" required>
+        <label for="fullname">Full Name</label>
+      </div>
+      <div class="input-box">
+        <input type="tel" id="mobile" pattern="[0-9]{10}" required>
+        <label for="mobile">Mobile Number</label>
+      </div>
+      <div class="input-box">
+        <input type="tel" id="helpline" pattern="[0-9]{10}" required>
+        <label for="helpline">Emergency Helpline Number</label>
+      </div>
+      <button type="button" onclick="proceed()">Submit</button>
+    </form>
+  </div>
+
+  <!-- Firebase v12 Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiBPG7b55BMcpbBeK3jSfqbhNdRjSO-rE",
+      authDomain: "ai-tourist-safety.firebaseapp.com",
+      projectId: "ai-tourist-safety",
+      storageBucket: "ai-tourist-safety.firebasestorage.app",
+      messagingSenderId: "658234715943",
+      appId: "1:658234715943:web:4f86b2851216ae69444302"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUserUid = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUserUid = user.uid;
+      } else {
+        window.location.href = "/login";
+      }
+    });
+
+    window.proceed = async function () {
+      const name = document.getElementById("fullname").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+      const helpline = document.getElementById("helpline").value.trim();
+
+      if (!name || !mobile || !helpline) {
+        alert("Please fill all details.");
+        return;
+      }
+
+      if (!currentUserUid) {
+        alert("User not logged in.");
+        window.location.href = "/login";
+        return;
+      }
+
+      try {
+        // Save to localStorage for Android sync
+        localStorage.setItem('emergency_number', helpline);
+
+        // Sync with Android Bridge
+        if (window.Android) {
+          window.Android.setEmergencyNumber(helpline);
+        }
+
+        // Heartbeat sync
+        let syncCount = 0;
+        const syncInterval = setInterval(() => {
+          if (window.Android) {
+            window.Android.setEmergencyNumber(helpline);
+          }
+          syncCount++;
+          if (syncCount > 5) clearInterval(syncInterval);
+        }, 3000);
+
+        await setDoc(doc(db, "users", currentUserUid), {
+          fullName: name,
+          mobile: mobile,
+          emergencyHelpline: helpline,
+          updatedAt: new Date()
+        }, { merge: true });
+
+        alert(`✅ Welcome, ${name}! Details saved successfully.`);
+        window.location.href = "/benefits";
+      } catch (err) {
+        console.error("Error saving data:", err);
+        alert("Error saving details. Please check console.");
+      }
+    };
+  </script>
+
+  <!-- Footer links -->
+
+</body>
+
+</html>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tourist Safety Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        #map {
+            height: 80vh;
+            width: 100%;
+        }
+
+        #info {
+            padding: 10px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .safe {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unsafe {
+            color: red;
+            font-weight: bold;
+        }
+
+        form {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #ffcc00;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ffaa00;
+        }
+
+        a {
+            display: inline-block;
+            margin: 15px;
+            color: #ffcc00;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        /* Floating AI Chat Button */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            background: #ffcc00;
+            color: #333;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            border: 2px solid #fff;
+            cursor: pointer;
+        }
+
+        .floating-chat-btn:hover {
+            background: #ffaa00;
+            transform: scale(1.05);
+            color: #000;
+        }
+
+        .chat-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Slide-out Chat Panel Properties */
+        .chat-panel {
+            position: fixed;
+            top: 0;
+            right: -450px; /* Hidden offscreen by default */
+            width: 400px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            transition: right 0.4s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            border-left: 2px solid #ffcc00;
+            font-family: "Poppins", Arial, sans-serif;
+        }
+
+        .chat-panel.open {
+            right: 0;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #ffcc00;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ffaa00;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #ff3333;
+            transform: scale(1.1);
+        }
+
+        .messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #f9f9f9;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        .user-msg, .bot-msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: #ffcc00;
+            color: #000;
+            border-bottom-right-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .bot-msg {
+            align-self: flex-start;
+            background: white;
+            color: #1e3c72;
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            border: 1px solid #eee;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            margin-right: 10px;
+            transition: border 0.3s;
+        }
+
+        .input-area input:focus {
+            border-color: #ffcc00;
+        }
+
+        .input-area button {
+            padding: 10px 20px;
+            border: none;
+            background: #1e3c72;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .input-area button:hover {
+            background: #2a5298;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+    <button onclick="toggleChatPanel()" class="floating-chat-btn">
+        <span class="chat-icon">💬</span> Chat with AI
+    </button>
+
+    <!-- Slide-out Chat Panel -->
+    <div id="chatPanel" class="chat-panel">
+        <div class="chat-header">
+            <span>🧠 Tamil Nadu AI Guide</span>
+            <button class="close-btn" onclick="toggleChatPanel()">×</button>
+        </div>
+        <div class="messages" id="chatMessages">
+            <div class="bot-msg">👋 Hello! I am your AI Tour Guide. Touch anywhere on the map, and I'll explain the safety risks or benefits of that area!</div>
+        </div>
+        <div class="input-area">
+            <input type="text" id="chatInput" placeholder="Ask about safety or places..." onkeypress="handleMapChatKeyPress(event)">
+            <button id="sendChatBtn" onclick="sendMapChatMessage()">Send</button>
+        </div>
+    </div>
+
+    <div id="geofence-alert"
+        style="background: #27ae60; color: white; text-align: center; padding: 10px; font-weight: bold; font-size: 1.2rem; transition: 0.5s;">
+        🛰️ SYSTEM ACTIVE: You are in a SAFE ZONE
+    </div>
+    <h2 style="text-align:center; margin-top: 10px;">AI Tourist Safety & Geofencing</h2>
+    <div id="info">Tracking your geofence status...</div>
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.awesome-markers/dist/leaflet.awesome-markers.js"></script>
+
+    <script>
+        let map, userMarker;
+        let guideMarkers = {}; // Store other markers for Guide view
+
+        // Generate or retrieve a semi-unique ID for this browser session
+        let uid = localStorage.getItem("uid");
+        if (!uid) {
+            uid = Math.random().toString(36).substr(2, 9);
+            localStorage.setItem("uid", uid);
+        }
+
+        const userRole = localStorage.getItem("user_role") || "tourist"; // Default to tourist
+        console.log("Logged in as:", userRole);
+
+
+        // Initialize map at a default location
+        map = L.map('map').setView([11.0183, 76.9558], 13);
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        // --- GEOFENCING VISUALIZATION ---
+        async function loadGeofences() {
+            try {
+                const response = await fetch("/get_geofences");
+                const geofences = await response.json();
+
+                geofences.forEach(gf => {
+                    const color = gf.safety === "Safe" ? "green" : "red";
+                    const circle = L.circle([gf.lat, gf.lon], {
+                        color: color,
+                        fillColor: color,
+                        fillOpacity: 0.2,
+                        radius: gf.radius
+                    }).addTo(map);
+
+                    circle.bindPopup(`<b>Geofence: ${gf.label}</b><br>Safety: ${gf.safety}`);
+                });
+            } catch (e) {
+                console.error("Failed to load geofences", e);
+            }
+        }
+        loadGeofences();
+
+
+
+        // Function to update user interface
+        function updateUI(lat, lon, result, explanation) {
+            const infoDiv = document.getElementById("info");
+            const alertDiv = document.getElementById("geofence-alert");
+            let statusHtml = "";
+
+            if (result === "SAFE") {
+                statusHtml = `<span class="safe">SAFE ✅</span>`;
+                alertDiv.style.background = "#27ae60"; // Green
+                alertDiv.innerHTML = "🛰️ GEOFENCE STATUS: YOU ARE IN A SAFE ZONE";
+            } else if (result === "UNSAFE") {
+                statusHtml = `<span class="unsafe">UNSAFE ⚠️</span>`;
+                alertDiv.style.background = "#c0392b"; // Red
+                alertDiv.innerHTML = "🚨 WARNING: YOU HAVE ENTERED AN UNSAFE GEOFENCE!";
+            } else {
+                statusHtml = `<span style="color:orange">ERROR ⚠️</span>`;
+                alertDiv.style.background = "#7f8c8d";
+            }
+
+            infoDiv.innerHTML = `
+        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto;">
+            <strong>Location:</strong> ${lat.toFixed(4)}, ${lon.toFixed(4)}<br>
+            <strong>Status:</strong> ${statusHtml}<br>
+            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+            <div style="font-style: italic; color: #555; font-size: 0.9em;">
+                <strong>💡 AI Insight:</strong><br>
+                ${explanation}
+            </div>
+        </div>
+    `;
+        }
+
+        async function updatePrediction(lat, lon) {
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ latitude: lat, longitude: lon })
+                });
+                const data = await response.json();
+                updateUI(lat, lon, data.result, data.explanation);
+                return data;
+
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById("info").innerHTML = "Error in prediction";
+                return null;
+            }
+        }
+
+        // Create custom icons (optional simple color diff)
+        const redIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        const blueIcon = new L.Icon({
+            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41]
+        });
+
+        // --- ROLE SPECIFIC LOGIC ---
+
+        // 1. TOURIST: Send location to server
+        async function sendLocationUpdate(lat, lon) {
+            if (userRole !== 'tourist') return;
+            try {
+                await fetch("/update_location", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ uid: uid, lat: lat, lon: lon })
+                });
+            } catch (e) { console.error("Loc update failed", e); }
+        }
+
+        // 2. GUIDE: Fetch all locations
+        async function fetchTouristLocations() {
+            if (userRole !== 'guide') return;
+            try {
+                const res = await fetch("/get_locations");
+                const locations = await res.json();
+
+                // locations = { "uid1": {lat, lon, time}, "uid2": ... }
+                Object.keys(locations).forEach(key => {
+                    const data = locations[key];
+                    if (key === uid) return; // Don't show self as a "tourist" marker
+
+                    if (guideMarkers[key]) {
+                        guideMarkers[key].setLatLng([data.lat, data.lon]);
+                    } else {
+                        const marker = L.marker([data.lat, data.lon], { icon: redIcon })
+                            .addTo(map)
+                            .bindPopup(`<b>Tourist (${key.substr(0, 4)})</b><br>Last seen: ${data.timestamp}`);
+                        guideMarkers[key] = marker;
+                    }
+                });
+            } catch (e) { console.error("Fetch locs failed", e); }
+        }
+
+        // Start polling if Guide
+        if (userRole === 'guide') {
+            setInterval(fetchTouristLocations, 5000); // Poll every 5 seconds
+
+            // Add a legend or indicator
+            const legend = L.control({ position: 'bottomleft' });
+            legend.onAdd = function (map) {
+                const div = L.DomUtil.create('div', 'info legend');
+                div.innerHTML += '<i style="background:blue; width:10px; height:10px; display:inline-block; margin-right:5px;"></i> You<br>';
+                div.innerHTML += '<i style="background:red; width:10px; height:10px; display:inline-block; margin-right:5px;"></i> Tourist<br>';
+                div.style.background = "white";
+                div.style.padding = "10px";
+                return div;
+            };
+            legend.addTo(map);
+        }
+
+        // Watch user location
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(pos => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+
+                // Center map on user
+                // If Guide, maybe don't auto-center constantly to allow panning? 
+                // For now, we center.
+                map.setView([lat, lon], 16);
+
+                // Add/update user marker (Blue for self)
+                if (!userMarker) {
+                    userMarker = L.marker([lat, lon], { icon: blueIcon }).addTo(map);
+                    userMarker.bindPopup("<b>You are here</b>").openPopup();
+                } else {
+                    userMarker.setLatLng([lat, lon]);
+                }
+
+                updatePrediction(lat, lon);
+
+                // Send update if tourist
+                sendLocationUpdate(lat, lon);
+
+            }, error => {
+                document.getElementById("info").innerHTML = "Geolocation not available or permission denied.";
+            }, { enableHighAccuracy: true, maximumAge: 0 });
+        } else {
+            document.getElementById("info").innerHTML = "Geolocation is not supported by your browser.";
+        }
+
+        // --- NEW FEATURE: TOUCH/CLICK ANYWHERE ON MAP ---
+        let touchMarker;
+        map.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lon = e.latlng.lng;
+
+            console.log("Map clicked at:", lat, lon);
+
+            // Update or create a temporary marker for the touched location
+            if (touchMarker) {
+                touchMarker.setLatLng(e.latlng);
+            } else {
+                touchMarker = L.marker(e.latlng, {
+                    icon: L.icon({
+                        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png',
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).addTo(map);
+            }
+
+            touchMarker.bindPopup("Analyzing safety at this point...").openPopup();
+
+            // Run prediction for the touched location
+            updatePrediction(lat, lon).then(data => {
+                if (!data) return;
+
+                const isSafe = data.result === "SAFE";
+                const isUnsafe = data.result === "UNSAFE";
+
+                let iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png';
+                if (isSafe) iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png';
+                if (isUnsafe) iconUrl = 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png';
+
+                touchMarker.setIcon(L.icon({
+                    iconUrl: iconUrl,
+                    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                    iconSize: [25, 41],
+                    iconAnchor: [12, 41],
+                    popupAnchor: [1, -34],
+                    shadowSize: [41, 41]
+                }));
+
+                const statusLabel = isSafe ? "SAFE ✅" : (isUnsafe ? "UNSAFE ⚠️" : "UNKNOWN");
+                touchMarker.bindPopup(`<b>Status: ${statusLabel}</b><br>Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}<br><small>${data.explanation}</small>`).openPopup();
+                
+                // Automatically open chat panel and request a detailed explanation from Gemini
+                openChatPanel();
+                
+                // Construct the prompt based on prediction results
+                let specificReason = data.reason;
+                if (!specificReason || specificReason === "Standard safe zone" || specificReason === "Area Insight") {
+                    specificReason = "the standard characteristics of this area";
+                }
+                
+                const promptMsg = `I clicked on a location at latitude ${lat.toFixed(4)}, longitude ${lon.toFixed(4)}. Your safety model predicted this area is ${data.result} with ${data.confidence}% confidence because of ${specificReason}. Can you explain in detail why this location might be considered ${data.result.toLowerCase()}, and what specific safety precautions a tourist should take here?`;
+                
+                // Send it silently via chat UI to be visible to the user
+                sendSystemQueryToChat(promptMsg);
+            });
+        });
+
+        // --- INTERNAL CHAT PANEL JS FUNCTIONS ---
+        const chatPanel = document.getElementById("chatPanel");
+        const chatMessages = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+
+        function toggleChatPanel() {
+            chatPanel.classList.toggle("open");
+            if (chatPanel.classList.contains("open")) {
+                chatInput.focus();
+            }
+        }
+
+        function openChatPanel() {
+            if (!chatPanel.classList.contains("open")) {
+                chatPanel.classList.add("open");
+            }
+        }
+
+        function handleMapChatKeyPress(e) {
+            if (e.key === "Enter") sendMapChatMessage();
+        }
+
+        function appendMessage(sender, text) {
+            const div = document.createElement("div");
+            div.className = sender === "user" ? "user-msg" : "bot-msg";
+            // Simple Markdown bold support
+            div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            chatMessages.appendChild(div);
+            // Auto scroll
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendMapChatMessage() {
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+
+            appendMessage("user", msg);
+            chatInput.value = "";
+            chatInput.disabled = true;
+            sendChatBtn.textContent = "...";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await response.json();
+                appendMessage("bot", data.response);
+            } catch (error) {
+                console.error("Chat error:", error);
+                appendMessage("bot", "⚠️ Error connecting to AI Agent.");
+            } finally {
+                chatInput.disabled = false;
+                sendChatBtn.textContent = "Send";
+                chatInput.focus();
+            }
+        }
+
+        // Send a message triggered programmatically by the map click
+        async function sendSystemQueryToChat(queryText) {
+            // We'll show a friendly version to the user, not the robotic prompt
+            const displayMsg = "Explain the safety of this location I just clicked on the map.";
+            appendMessage("user", displayMsg);
+            
+            chatInput.disabled = true;
+            sendChatBtn.textContent = "...";
+
+            try {
+                // Send the detailed precise prompt to the backend
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: queryText }) // Backend gets the detailed queryText
+                });
+                const data = await response.json();
+                appendMessage("bot", data.response);
+            } catch (error) {
+                console.error("Chat error:", error);
+                appendMessage("bot", "⚠️ Error acquiring detailed safety info.");
+            } finally {
+                chatInput.disabled = false;
+                sendChatBtn.textContent = "Send";
+            }
+        }
+    </script>
+
+    <!-- Simple login form (optional) -->
+    <form action="/login" method="post">
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <!-- Navigation Links -->
+    <div style="text-align:center;">
+        <a href="/">Home</a>
+        <a href="/benefits">Benefits</a>
+        <a href="/terms">Terms & Conditions</a>
+        <a href="/user">User Page</a>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benefits - AI Tourist Safety System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      overflow: hidden;
+    }
+
+    .benefit-container {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 40px;
+      border-radius: 20px;
+      width: 85%;
+      max-width: 700px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      animation: fadeIn 1.2s ease;
+    }
+
+    h1 {
+      color: #ffcc00;
+      margin-bottom: 10px;
+      font-size: 2rem;
+      text-shadow: 0 0 12px #ffcc00;
+    }
+
+    p.subtitle {
+      color: #f1f1f1;
+      font-style: italic;
+      margin-bottom: 25px;
+    }
+
+    ul {
+      list-style: none;
+      text-align: left;
+      display: inline-block;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    ul li {
+      margin: 10px 0;
+      padding-left: 30px;
+      position: relative;
+    }
+
+    ul li::before {
+      content: "✨";
+      position: absolute;
+      left: 0;
+      color: #ffcc00;
+    }
+
+    .quote {
+      margin-top: 30px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #ffcc00;
+      font-style: italic;
+    }
+
+    button {
+      margin: 15px 10px 0 10px;
+      background: #ffcc00;
+      color: black;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 25px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #ffaa00;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ffcc00;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(0px);
+      }
+    }
+
+    /* floating glow elements */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: float 6s ease-in-out infinite alternate;
+    }
+
+    .circle:nth-child(1) {
+      width: 250px;
+      height: 250px;
+      background: #ffcc00;
+      top: 10%;
+      left: 10%;
+    }
+
+    .circle:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      background: #00ffff;
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 2s;
+    }
+
+    /* footer links */
+    .footer-links {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .footer-links a {
+      margin: 0 15px;
+      color: #ffcc00;
+      font-weight: bold;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #ffaa00;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background glow -->
+  <div class="circle"></div>
+  <div class="circle"></div>
+
+  <div class="benefit-container">
+    <h1>Our App Benefits</h1>
+    <p class="subtitle">Experience peace of mind and travel confidence wherever you go.</p>
+
+    <ul>
+      
+      <li>Instant emergency alerts using voice or phone shake detection.</li>
+      <li>Stores personal and emergency contacts securely within your device.</li>
+      <li>Quick and responsive design for real-time protection.</li>
+      <li>Empowers travelers to explore new destinations fearlessly.</li>
+    </ul>
+
+    <div class="quote">
+      “Let’s begin our journey with safety, awareness, and confidence!”
+    </div>
+
+    <!-- Buttons -->
+    <div style="margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+      <button onclick="window.location.href='/map'"
+        style="font-size: 1.2rem; padding: 15px 40px; background: #ffcc00; color: black; box-shadow: 0 0 20px rgba(255, 204, 0, 0.4);">
+        🛰️ Start Live Safety Map
+      </button>
+
+      <button onclick="window.location.href='/ai_guide'"
+        style="background: transparent; border: 2px solid #ffcc00; color: #ffcc00;">
+        🤖 Chat with AI Guide
+      </button>
+    </div>
+
+    <!-- Footer links -->
+
+  </div>
+
+</body>
+
+</html>
