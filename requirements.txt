@@ -1,8 +1,9 @@
-flask
+Flask
+gunicorn
 pandas
 numpy
 scikit-learn
-sentence-transformers
-google-generativeai
-torch
-transformers
+joblib
+requests
+folium
+geopy
